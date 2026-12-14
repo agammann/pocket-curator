@@ -1,0 +1,30 @@
+name: README selector and project ZIP
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: README selector and project ZIP
+        shell: bash
+        run: |
+          grep -Fq '**Simulation Mode → SPECS 27**' README.md
+          grep -Fq '**Device Type Override → SPECS**' README.md
+          url=$(grep -oE 'https://codeload\.github\.com/agammann/pocket-curator/zip/[0-9a-f]{40}\)' README.md | cut -d ')' -f1)
+          digest=$(sed -nE 's/^ +([0-9a-f]{64})$/\1/p' README.md)
+          zip="$RUNNER_TEMP/pocket-curator.zip"
+          curl --fail --silent --show-error --retry 3 "$url" -o "$zip"
+          echo "$digest  $zip" | sha256sum --check
+          root="pocket-curator-${url##*/}"
+          unzip -tq "$zip" "$root/Pocket-Curator.esproj" "$root/Assets/Scene.scene" \
+            "$root/Assets/Scripts/PocketCuratorMain.ts" "$root/Packages/*"

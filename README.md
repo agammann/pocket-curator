@@ -2,6 +2,18 @@
 
 Explore a miniature garden museum in Lens Studio's laptop preview for SPECS 27. Choose a flower, bee, or mushroom to reveal a short nature fact and animate the exhibit. The museum uses a virtual shelf that you can look around in the preview.
 
+## Watch without installing Lens Studio
+
+[Download the 16-second browser preview (silent MP4)](docs/browser-preview.mp4?raw=true)
+
+The recording shows a local browser running the project's selection, fact and animation code. It renders the garden meshes with a fixed camera and HTML buttons. Lens Studio and SPECS were not used for this capture. It omits the Lens interface, tracking and music.
+
+- **Flower** sways. Flowers make nectar that attracts pollinators.
+- **Bee** hovers and flaps its wings. Bees carry pollen between flowers as they forage.
+- **Mushroom** pulses. Mushrooms are the fruiting bodies of some fungi.
+
+To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this repository with Node.js 24. Run `node docs/preview.mjs > preview.html` from the project root in a UTF-8 shell and open `preview.html` locally. The pinned project ZIP below predates the browser preview.
+
 ## Open the project
 
 1. Install [Lens Studio 5.23.2](https://lensstudio.com/download/v5-23-2), the version used to author the project and exercise its three choices in Preview.

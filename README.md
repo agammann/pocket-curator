@@ -25,6 +25,10 @@ To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this 
 
 3. In the **Preview** panel, choose **Simulation Mode → SPECS 27**. If you use the top-right cogwheel instead, select **Device Type Override → SPECS** (called **Spectacles** in the bundled Interaction Kit README). You should see the shelf and the guide near the initial view. Hover over a guide button and click. **Flower** sways, **Bee** hovers and flaps, and **Mushroom** pulses. Choose a second exhibit to switch the fact and motion.
 
+[Watch all three motions in the browser preview](docs/browser-preview.mp4?raw=true) (16 seconds, silent MP4). This clip shows the project running in a browser. Lens Studio and SPECS were not used.
+
+<video controls preload="metadata" width="640" src="docs/browser-preview.mp4" aria-label="Browser preview of Flower swaying, Bee hovering and flapping, and Mushroom pulsing"></video>
+
 The laptop workflow requires no glasses. The shelf uses a fixed virtual placement and has no physical tabletop detection. The original build recorded a clean Lens Studio compile and runtime log. A clean archive reopen, newer Lens Studio versions, LEAF scenarios, and physical-device tracking, comfort, and audio quality remain unverified.
 
 See the [project notes](Assets/Submission/README.md) for a map of the scene, scripts, and audio. The [third-party notices](Assets/Submission/THIRD-PARTY-NOTICES.md) identify bundled materials and the package redistribution terms that still need confirmation.

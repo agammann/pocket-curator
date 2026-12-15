@@ -25,6 +25,8 @@ To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this 
 
 3. In the **Preview** panel, choose **Simulation Mode → SPECS 27**. If you use the top-right cogwheel instead, select **Device Type Override → SPECS** (called **Spectacles** in the bundled Interaction Kit README). You should see the shelf and the guide near the initial view. Hover over a guide button and click. **Flower** sways, **Bee** hovers and flaps, and **Mushroom** pulses. Choose a second exhibit to switch the fact and motion.
 
+   ![Selector diagram showing Preview → Simulation Mode → SPECS 27 or the top-right cogwheel → Device Type Override → SPECS](docs/preview-selector.svg)
+
 [Watch all three motions in the browser preview](docs/browser-preview.mp4?raw=true) (16 seconds, silent MP4). This clip shows the project running in a browser. Lens Studio and SPECS were not used.
 
 <video controls preload="metadata" width="640" src="docs/browser-preview.mp4" aria-label="Browser preview of Flower swaying, Bee hovering and flapping, and Mushroom pulsing"></video>

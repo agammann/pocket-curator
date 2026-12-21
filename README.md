@@ -2,6 +2,8 @@
 
 Explore a miniature garden museum in Lens Studio's laptop preview for SPECS 27. Choose a flower, bee, or mushroom to reveal a short nature fact and animate the exhibit. The museum uses a virtual shelf that you can look around in the preview.
 
+**[Visit the garden in your browser](https://project-demos.alx21.chatgpt.site/pocket-curator/)** · [Demo source](https://github.com/agammann/pocket-curator/blob/main/docs/try-it.html)
+
 ## Watch without installing Lens Studio
 
 [Download the 16-second browser preview (silent MP4)](docs/browser-preview.mp4?raw=true)

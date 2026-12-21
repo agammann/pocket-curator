@@ -6,10 +6,16 @@ import {FlexLayout} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex
 import {FlexItem} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
 import {FlexAlign, FlexAlignSelf, FlexDirection, FlexJustify} from "SpectaclesUIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
 
-// A single, static label beside the miniature garden. Sizes are in cm.
+// Guide dimensions in cm.
 const WIDTH = 42
 const HEIGHT = 19
 const PAD = 1.1
+const INTRO = {label: "Pocket Curator", fact: "Choose a garden guest to bring it to life."}
+const EXHIBITS = [
+  {label: "Flower", fact: "Flowers make nectar that attracts pollinators."},
+  {label: "Bee", fact: "Bees carry pollen between flowers as they forage."},
+  {label: "Mushroom", fact: "Mushrooms are the fruiting bodies of some fungi."}
+]
 
 @component
 export class PocketCuratorPanelUI extends BaseScriptComponent {
@@ -39,8 +45,8 @@ export class PocketCuratorPanelUI extends BaseScriptComponent {
     column.paddingLeft = PAD
     column.paddingRight = PAD
 
-    this.titleText = this.addTextRow(content, column, "POCKET CURATOR", 80, 3.2)
-    this.factText = this.addTextRow(content, column, "Choose a garden guest to bring it to life.", 68, 4.6)
+    this.titleText = this.addTextRow(content, column, 80, 3.2)
+    this.factText = this.addTextRow(content, column, 68, 4.6)
     this.factText.horizontalOverflow = HorizontalOverflow.Wrap
     this.addButtons(content, column)
     this.showExhibit(this.selectedIndex)
@@ -50,27 +56,16 @@ export class PocketCuratorPanelUI extends BaseScriptComponent {
   public showExhibit(index: number): void {
     this.selectedIndex = index
     if (!this.titleText || !this.factText) return
-    const titles = ["FLOWER", "BEE", "MUSHROOM"]
-    const facts = [
-      "Flowers make nectar that attracts pollinators.",
-      "Bees carry pollen between flowers as they forage.",
-      "Mushrooms are the fruiting bodies of some fungi."
-    ]
-    if (index < 0 || index >= titles.length) {
-      this.titleText.text = "POCKET CURATOR"
-      this.factText.text = "Choose a garden guest to bring it to life."
-      return
-    }
-    this.titleText.text = titles[index]
-    this.factText.text = facts[index]
+    const exhibit = EXHIBITS[index] ?? INTRO
+    this.titleText.text = exhibit.label.toUpperCase()
+    this.factText.text = exhibit.fact
   }
 
-  private addTextRow(parent: SceneObject, layout: FlexLayout, value: string, size: number, height: number): Text {
+  private addTextRow(parent: SceneObject, layout: FlexLayout, size: number, height: number): Text {
     const row = this.child(parent, "Label")
     const text = row.createComponent("Component.Text") as Text
-    text.text = value
     text.size = size
-    ;(text as Text & {weight?: number}).weight = size > 40 ? 700 : 500
+    ;(text as Text & {weight?: number}).weight = 700
     text.depthTest = true
     text.horizontalAlignment = HorizontalAlignment.Center
     text.verticalAlignment = VerticalAlignment.Center
@@ -100,21 +95,19 @@ export class PocketCuratorPanelUI extends BaseScriptComponent {
     layout.justifyContent = FlexJustify.Center
     layout.columnGap = 0.8
 
-    const labels = ["Flower", "Bee", "Mushroom"]
-    for (let i = 0; i < labels.length; i++) {
-      const target = this.child(row, "Choose " + labels[i])
+    EXHIBITS.forEach((exhibit, index) => {
+      const target = this.child(row, "Choose " + exhibit.label)
       const button = target.createComponent(Button.getTypeName()) as Button
       button.size = new vec3(12, 6, 1)
       const label = target.createComponent(ElementContent.getTypeName()) as ElementContent
-      label.text = labels[i]
+      label.text = exhibit.label
       label.textSize = 60
       const item = target.createComponent(FlexItem.getTypeName()) as FlexItem
       item.overrideWidth = 12
       item.overrideHeight = 6
       layout.addItems([item])
-      const index = i
       button.onTriggerUp.add(() => this.selectEvent.invoke(index))
-    }
+    })
   }
 
   private child(parent: SceneObject, name: string): SceneObject {

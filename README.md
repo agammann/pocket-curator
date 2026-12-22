@@ -14,15 +14,15 @@ The recording shows a local browser running the project's selection, fact and an
 - **Bee** hovers and flaps its wings. Bees carry pollen between flowers as they forage.
 - **Mushroom** pulses. Mushrooms are the fruiting bodies of some fungi.
 
-To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this repository with Node.js 24. Run `node docs/preview.mjs > preview.html` from the project root in a UTF-8 shell and open `preview.html` locally. The pinned project ZIP below predates the browser preview.
+To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this repository with Node.js 24. Run `node docs/preview.mjs > preview.html` from the project root in a UTF-8 shell and open `preview.html` locally. The [latest source ZIP](https://github.com/agammann/pocket-curator/archive/refs/heads/main.zip) and the pinned ZIP below both include the preview.
 
 ## Open the project
 
 1. Install [Lens Studio 5.23.2](https://lensstudio.com/download/v5-23-2), the version used to author the project and exercise its three choices in Preview.
-2. Download the [pinned project ZIP](https://codeload.github.com/agammann/pocket-curator/zip/05212449fa10dcc5ff0958a5852a91d504113689). Before extracting, compare the SHA-256 below with the result of `Get-FileHash .\pocket-curator-05212449fa10dcc5ff0958a5852a91d504113689.zip` (PowerShell) or `shasum -a 256 pocket-curator-05212449fa10dcc5ff0958a5852a91d504113689.zip` (macOS). If it matches, extract the full ZIP. Keep `Pocket-Curator.esproj`, `Assets/`, and `Packages/` together. Open `Pocket-Curator.esproj` in Lens Studio.
+2. Download the [pinned project ZIP](https://codeload.github.com/agammann/pocket-curator/zip/20d0f6ba5e4554a797ea6dcda52433a8278304d1). Before extracting, compare the SHA-256 below with the result of `Get-FileHash .\pocket-curator-20d0f6ba5e4554a797ea6dcda52433a8278304d1.zip` (PowerShell) or `shasum -a 256 pocket-curator-20d0f6ba5e4554a797ea6dcda52433a8278304d1.zip` (macOS). If it matches, extract the full ZIP. Keep `Pocket-Curator.esproj`, `Assets/`, and `Packages/` together. Open `Pocket-Curator.esproj` in Lens Studio.
 
    ```text
-   9340d9588daf061e90f55c236ebefd0a34fcdbcf4b124f1c96b1ffdcaa59bd3d
+   00c5da1175f1301462953165e37cc4271a30aaf7a1f9097cd3cb9dd4f894fa3f
    ```
 
 3. In the **Preview** panel, choose **Simulation Mode → SPECS 27**. If you use the top-right cogwheel instead, select **Device Type Override → SPECS** (called **Spectacles** in the bundled Interaction Kit README). You should see the shelf and the guide near the initial view. Hover over a guide button and click. **Flower** sways, **Bee** hovers and flaps, and **Mushroom** pulses. Choose a second exhibit to switch the fact and motion.

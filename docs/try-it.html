@@ -55,6 +55,8 @@ p {max-width:30em; margin:auto; font:clamp(24px,2.4vw,32px)/1.3 Georgia,serif; t
   .tools {gap:8px}
   .tools button {padding:8px 14px}
 }
+.viewpoints {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px auto}
+.viewpoints button {font-size:15px;padding:8px 14px;min-height:44px}
 </style>
 <main>
   <header>
@@ -71,6 +73,7 @@ p {max-width:30em; margin:auto; font:clamp(24px,2.4vw,32px)/1.3 Georgia,serif; t
     <div class="bays" aria-hidden="true"><div>01</div><div>02</div><div>03</div></div>
     <canvas width="2160" height="816" role="img" aria-label="A flower, a bee and a mushroom on a miniature shelf"></canvas>
   </div>
+  <div class="viewpoints" role="group" aria-label="Museum viewpoint"><button data-view="left">Look left</button><button data-view="front" aria-pressed="true">Front</button><button data-view="right">Look right</button><button data-view="above">Look above</button></div>
   <div class="choices" role="group" aria-label="Choose an exhibit">
     <button>Flower</button><button>Bee</button><button>Mushroom</button>
   </div>
@@ -79,7 +82,7 @@ p {max-width:30em; margin:auto; font:clamp(24px,2.4vw,32px)/1.3 Georgia,serif; t
     <button id="motion"></button><button id="reset">Reset</button>
   </div>
   <footer>
-    <span>Fixed camera and HTML controls. Lens Studio UI, tracking and music are omitted.</span>
+    <span>Selectable browser viewpoints and HTML controls. Lens Studio UI, tracking and music are omitted.</span>
     <a href="https://github.com/agammann/pocket-curator/blob/ae758b47faa538b90ecfd6d2d45a577abecf6ead/docs/preview.mjs">Preview generator</a>
   </footer>
 </main>
@@ -282,7 +285,7 @@ class PocketCuratorMain {
   }
 }
 
-// Orthographic projection, looking slightly down. Interpolate the project's
+// Orthographic projection with selectable viewpoints. Interpolate the project's
 // vertex colours across its indexed triangles with a software depth buffer.
 const canvas = document.querySelector('canvas')
 const {width, height} = canvas
@@ -349,12 +352,25 @@ function select(index) {
   buttons.forEach((button,i) => button.setAttribute('aria-pressed', i === index))
   render(0)
 }
+const viewpoints = {left:[-.52,.2], front:[0,.2], right:[.52,.2], above:[0,.65]}
+let camera = viewpoints.front
+const viewButtons = [...document.querySelectorAll("[data-view]")]
+function setView(name) {
+  camera = viewpoints[name]
+  viewButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.view === name))
+  render(0)
+}
+viewButtons.forEach(button => button.onclick = () => setView(button.dataset.view))
 function render(dt) {
   delta = dt
   garden.UpdateEvent()
   depth.fill(-Infinity)
   frame.data.fill(0)
-  draw(garden.sceneObject, (x,y,z) => [width/2+34*x, 609-34*(y*Math.cos(.2)-z*Math.sin(.2)), y*Math.sin(.2)+z*Math.cos(.2)])
+  const [yaw,pitch] = camera, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch)
+  draw(garden.sceneObject, (x,y,z) => {
+    const side = x*cy+z*sy, forward = -x*sy+z*cy
+    return [width/2+34*side, 609-34*(y*cp-forward*sp), y*sp+forward*cp]
+  })
   ctx.putImageData(frame,0,0)
 }
 const bays = document.querySelectorAll('.bays div')
@@ -382,6 +398,8 @@ function choose(index) {
   last = performance.now()
 }
 function reset() {
+  camera = viewpoints.front
+  viewButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.view === "front"))
   choose(0)
   setPaused(reduced.matches)
 }

@@ -29,10 +29,13 @@ console.log(`<!doctype html>
   h2 {color:#a7e6d6;letter-spacing:.12em;font-size:20px;margin:28px 0 6px}
   p {margin:0;font:clamp(20px,3.3vw,32px)/1.35 Georgia,serif}
   #motion {margin-top:24px;font-size:16px;padding-inline:20px}
+.viewpoints {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px auto}
+.viewpoints button {font-size:15px;padding:8px 14px;min-height:44px}
 </style>
 <main>
   <header><h1>Pocket Curator</h1><span>Browser preview</span></header>
   <canvas width="2160" height="816" role="img" aria-label="A flower, a bee and a mushroom on a miniature shelf"></canvas>
+  <div class="viewpoints" role="group" aria-label="Museum viewpoint"><button data-view="left">Look left</button><button data-view="front" aria-pressed="true">Front</button><button data-view="right">Look right</button><button data-view="above">Look above</button></div>
   <div class="choices"><button>Flower</button><button>Bee</button><button>Mushroom</button></div>
   <div role="status" aria-atomic="true"><h2></h2><p></p></div>
   <button id="motion"></button>
@@ -76,7 +79,7 @@ const getDeltaTime = () => delta
 ${component('PocketGardenModels')}
 ${component('PocketCuratorPanelUI')}
 ${component('PocketCuratorMain')}
-// Orthographic projection, looking slightly down. Interpolate the project's
+// Orthographic projection with selectable viewpoints. Interpolate the project's
 // vertex colours across its indexed triangles with a software depth buffer.
 const canvas = document.querySelector('canvas')
 const {width, height} = canvas
@@ -143,12 +146,25 @@ function select(index) {
   buttons.forEach((button,i) => button.setAttribute('aria-pressed', i === index))
   render(0)
 }
+const viewpoints = {left:[-.52,.2], front:[0,.2], right:[.52,.2], above:[0,.65]}
+let camera = viewpoints.front
+const viewButtons = [...document.querySelectorAll("[data-view]")]
+function setView(name) {
+  camera = viewpoints[name]
+  viewButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.view === name))
+  render(0)
+}
+viewButtons.forEach(button => button.onclick = () => setView(button.dataset.view))
 function render(dt) {
   delta = dt
   garden.UpdateEvent()
   depth.fill(-Infinity)
   frame.data.fill(0)
-  draw(garden.sceneObject, (x,y,z) => [width/2+34*x, 609-34*(y*Math.cos(.2)-z*Math.sin(.2)), y*Math.sin(.2)+z*Math.cos(.2)])
+  const [yaw,pitch] = camera, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch)
+  draw(garden.sceneObject, (x,y,z) => {
+    const side = x*cy+z*sy, forward = -x*sy+z*cy
+    return [width/2+34*side, 609-34*(y*cp-forward*sp), y*sp+forward*cp]
+  })
   ctx.putImageData(frame,0,0)
 }
 buttons.forEach((button,i) => button.onclick = () => select(i))

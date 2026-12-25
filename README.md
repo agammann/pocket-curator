@@ -2,19 +2,21 @@
 
 Explore a miniature garden museum in Lens Studio's laptop preview for SPECS 27. Choose a flower, bee, or mushroom to reveal a short nature fact and animate the exhibit. The museum uses a virtual shelf that you can look around in the preview.
 
-**[Visit the garden and change viewpoints in your browser](https://project-demos.alx21.chatgpt.site/pocket-curator/)** · [Demo source](https://github.com/agammann/pocket-curator/blob/main/docs/try-it.html)
+**[Walk through the garden exhibits in your browser](https://project-demos.alx21.chatgpt.site/pocket-curator/)** · [Demo source](https://github.com/agammann/pocket-curator/blob/main/docs/try-it.html)
 
 ## Watch without installing Lens Studio
 
 [Download the 16-second browser preview (silent MP4)](docs/browser-preview.mp4?raw=true)
 
-The recording shows a local browser running the project's selection, fact and animation code. It renders the garden meshes with a fixed camera and HTML buttons. Lens Studio and SPECS were not used for this capture. It omits the Lens interface, tracking and music.
+The older recording shows a local browser running the project's selection, fact and animation code. It renders the garden meshes with a fixed camera and HTML buttons. Lens Studio and SPECS were not used for this capture. It omits the Lens interface, tracking and music.
 
 - **Flower** sways. Flowers make nectar that attracts pollinators.
 - **Bee** hovers and flaps its wings. Bees carry pollen between flowers as they forage.
 - **Mushroom** pulses. Mushrooms are the fruiting bodies of some fungi.
 
-To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this repository with Node.js 24. Run `node docs/preview.mjs > preview.html` from the project root in a UTF-8 shell and open `preview.html` locally. The [latest source ZIP](https://github.com/agammann/pocket-curator/archive/refs/heads/main.zip) and the pinned ZIP below both include the preview.
+The live browser tour moves the camera along the same three-dimensional shelf, centres each exhibit and lets you choose viewpoints at every stop. Use Previous/Next or jump directly to an exhibit; Gallery overview takes you back to the entrance and Reset restores the original view. This is browser-only navigation, not physical Lens Studio tracking.
+
+To try the [browser preview](docs/preview.mjs) yourself, use a checkout of this repository with Node.js 24. Run `node docs/preview.mjs > preview.html` from the project root in a UTF-8 shell and open `preview.html` locally. The [latest source ZIP](https://github.com/agammann/pocket-curator/archive/refs/heads/main.zip) includes this tour; the pinned ZIP below contains the original preview.
 
 ## Open the project
 

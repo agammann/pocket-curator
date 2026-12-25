@@ -3,6 +3,8 @@ name: README selector and project ZIP
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -28,3 +30,14 @@ jobs:
           root="pocket-curator-${url##*/}"
           unzip -tq "$zip" "$root/Pocket-Curator.esproj" "$root/Assets/Scene.scene" \
             "$root/Assets/Scripts/PocketCuratorMain.ts" "$root/Packages/*"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Standalone preview generation and browser tour
+        shell: bash
+        run: |
+          node docs/preview.mjs > "$RUNNER_TEMP/pocket-preview.html"
+          cmp docs/try-it.html "$RUNNER_TEMP/pocket-preview.html"
+          npm install --prefix "$RUNNER_TEMP/pocket-browser" --no-save --ignore-scripts --no-fund playwright@1.62.1
+          CHROME_BIN="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/pocket-browser/node_modules" node docs/test-preview.cjs

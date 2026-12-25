@@ -16,7 +16,17 @@ h1 {display:flex; align-items:center; margin:0 auto 0 0; gap:10px; font:normal 3
 svg,a {color:#a7e6d6}
 a {font-weight:600; text-underline-offset:4px; font-size:15px}
 header span {margin-right:16px}
-.stage {position:relative; margin:26px auto 0}
+.stage {position:relative; isolation:isolate; margin:26px auto 0}
+.stage.at-stop .bays {display:flex; justify-content:center; width:100%; bottom:8%}
+.stage.at-stop .bays div {display:none}
+.stage.at-stop .bays .lit {display:block; width:56%; margin:0; padding-top:4%}
+.tour {margin:12px auto 16px; max-width:680px}
+.tour .location {font:600 18px/1.4 system-ui,sans-serif; color:#fff2bd; max-width:none; margin:0 0 10px}
+.tour .route {font:15px/1.4 system-ui,sans-serif; color:#b6d8cf; max-width:40em; margin:0 auto 12px}
+.tour-nav {display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+.tour-nav button {font-size:15px; padding:8px 14px; min-height:44px}
+button:disabled {opacity:.55; cursor:default; background:transparent; border-color:#507b78}
+@media(max-width:420px) {.tour-nav button {padding:8px 10px} .tour-nav {gap:6px}}
 .bays,.choices {display:grid; grid-template-columns:repeat(3,1fr); width:90%; margin:auto}
 .bays {position:absolute; inset:0 0 16%; z-index:-1}
 .bays div {border:1px solid #345856; border-bottom:none; margin:0 4%; border-radius:999px 999px 0 0;
@@ -73,21 +83,30 @@ p {max-width:30em; margin:auto; font:clamp(24px,2.4vw,32px)/1.3 Georgia,serif; t
     <div class="bays" aria-hidden="true"><div>01</div><div>02</div><div>03</div></div>
     <canvas width="2160" height="816" role="img" aria-label="A flower, a bee and a mushroom on a miniature shelf"></canvas>
   </div>
+  <section class="tour" aria-label="Exhibit navigation">
+    <p class="location" id="location" role="status" aria-live="polite" aria-atomic="true">Gallery entrance · 3 exhibits</p>
+    <p class="route">Walk along the shelf from Flower to Bee to Mushroom, or jump to a stop below. Look around from wherever you are.</p>
+    <div class="tour-nav" role="group" aria-label="Walk through the gallery">
+      <button id="previous" type="button">← Previous stop</button>
+      <button id="overview" type="button" aria-pressed="true">Gallery overview</button>
+      <button id="next" type="button">Next stop →</button>
+    </div>
+  </section>
   <div class="viewpoints" role="group" aria-label="Museum viewpoint"><button data-view="left">Look left</button><button data-view="front" aria-pressed="true">Front</button><button data-view="right">Look right</button><button data-view="above">Look above</button></div>
   <div class="choices" role="group" aria-label="Choose an exhibit">
     <button>Flower</button><button>Bee</button><button>Mushroom</button>
   </div>
-  <div role="status" aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
+  <div id="exhibit-fact" role="status" aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
   <div class="tools">
     <button id="motion"></button><button id="reset">Reset</button>
   </div>
   <footer>
-    <span>Selectable browser viewpoints and HTML controls. Lens Studio UI, tracking and music are omitted.</span>
-    <a href="https://github.com/agammann/pocket-curator/blob/ae758b47faa538b90ecfd6d2d45a577abecf6ead/docs/preview.mjs">Preview generator</a>
+    <span>Walk between three exhibits and look around the miniature shelf in this browser simulation. Lens Studio UI, tracking and music are omitted.</span>
+    <a href="https://github.com/agammann/pocket-curator/blob/main/docs/preview.mjs">Preview generator</a>
   </footer>
 </main>
 <script type="module">
-// Generated with docs/preview.mjs. Only the browser-used methods of the panel
+// Regenerate with docs/preview.mjs. Only the browser-used methods of the panel
 // and controller are retained. The project builds the meshes in memory.
 // Supply just the scene operations that the garden uses, in centimetres.
 class vec3 {
@@ -122,6 +141,7 @@ class BaseScriptComponent {
 let delta = 0
 const getDeltaTime = () => delta
 
+// BEGIN GARDEN MODEL
 /**
  * A tiny, locally generated garden collection. The three sculptures share one
  * vertex-colour material and are composed from smooth, animated solids.
@@ -257,6 +277,7 @@ export class PocketGardenModels extends BaseScriptComponent {
         builder.updateMesh()
     }
 }
+// END GARDEN MODEL
 
 class PocketCuratorPanelUI {
   showExhibit(index) {
@@ -344,16 +365,28 @@ const controller = new PocketCuratorMain()
 const garden = controller.garden = new PocketGardenModels()
 garden.onAwake()
 controller.panel = Object.create(PocketCuratorPanelUI.prototype)
-controller.panel.titleText = {set text(s) {document.querySelector('h2').textContent = s}}
-controller.panel.factText = {set text(s) {document.querySelector('p').textContent = s}}
+controller.panel.titleText = {set text(s) {document.querySelector('#exhibit-fact h2').textContent = s}}
+controller.panel.factText = {set text(s) {document.querySelector('#exhibit-fact p').textContent = s}}
 const buttons = [...document.querySelectorAll('.choices button')]
 function select(index) {
   controller.select(index)
   buttons.forEach((button,i) => button.setAttribute('aria-pressed', i === index))
-  render(0)
 }
 const viewpoints = {left:[-.52,.2], front:[0,.2], right:[.52,.2], above:[0,.65]}
 let camera = viewpoints.front
+// Positions match the three plinths in the garden model. Move the camera's
+// centre in world space, independently of which direction the visitor looks.
+const stops = [
+  {name:'Flower', x:-19},
+  {name:'Bee', x:0},
+  {name:'Mushroom', x:19}
+]
+let stop = -1
+const location = document.querySelector('#location')
+const previous = document.querySelector('#previous')
+const next = document.querySelector('#next')
+const overview = document.querySelector('#overview')
+const stage = document.querySelector('.stage')
 const viewButtons = [...document.querySelectorAll("[data-view]")]
 function setView(name) {
   camera = viewpoints[name]
@@ -367,9 +400,13 @@ function render(dt) {
   depth.fill(-Infinity)
   frame.data.fill(0)
   const [yaw,pitch] = camera, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch)
+  const centre = stops[stop]?.x ?? 0
+  const scale = stop < 0 ? 34 : 48
+  const floor = stop < 0 ? 609 : 710
   draw(garden.sceneObject, (x,y,z) => {
-    const side = x*cy+z*sy, forward = -x*sy+z*cy
-    return [width/2+34*side, 609-34*(y*cp-forward*sp), y*sp+forward*cp]
+    const relativeX = x-centre
+    const side = relativeX*cy+z*sy, forward = -relativeX*sy+z*cy
+    return [width/2+scale*side, floor-scale*(y*cp-forward*sp), y*sp+forward*cp]
   })
   ctx.putImageData(frame,0,0)
 }
@@ -392,18 +429,40 @@ function setPaused(value) {
   last = performance.now()
   if (!paused) frameId = requestAnimationFrame(animate)
 }
-function choose(index) {
-  select(index)
-  bays.forEach((bay,i) => bay.classList.toggle('lit', i === index))
+function moveTo(index) {
+  // -1 is the entrance view; other indices are physical stops on the shelf.
+  if (!Number.isInteger(index) || index < -1 || index >= stops.length) return
+  stop = index
+  if (stop >= 0) select(stop)
+  stage.classList.toggle('at-stop', stop >= 0)
+  bays.forEach((bay,i) => bay.classList.toggle('lit', i === garden.selected))
+  location.textContent = stop < 0 ? 'Gallery entrance · 3 exhibits' : `Stop ${stop+1} of ${stops.length} · ${stops[stop].name}`
+  canvas.setAttribute('aria-label', stop < 0
+    ? 'Gallery overview: flower, bee and mushroom on a miniature shelf'
+    : `Close view of the ${stops[stop].name.toLowerCase()} exhibit at stop ${stop+1} of ${stops.length}`)
+  const focused = document.activeElement
+  previous.disabled = stop < 0
+  previous.textContent = stop <= 0 ? '← Entrance' : `← ${stops[stop-1].name}`
+  next.disabled = stop === stops.length-1
+  next.textContent = next.disabled ? 'End of gallery' : `${stops[stop+1].name} →`
+  // Keep focus usable when the focused navigation button becomes disabled.
+  if (next.disabled && focused === next) previous.focus()
+  if (previous.disabled && focused === previous) next.focus()
+  overview.setAttribute('aria-pressed', stop < 0)
   last = performance.now()
+  render(0)
 }
 function reset() {
   camera = viewpoints.front
   viewButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.view === "front"))
-  choose(0)
+  select(0)
+  moveTo(-1)
   setPaused(reduced.matches)
 }
-buttons.forEach((button,i) => button.onclick = () => choose(i))
+buttons.forEach((button,i) => button.onclick = () => moveTo(i))
+previous.onclick = () => moveTo(Math.max(-1, stop-1))
+next.onclick = () => moveTo(Math.min(stops.length-1, stop+1))
+overview.onclick = () => moveTo(-1)
 motion.onclick = () => setPaused(!paused)
 document.querySelector('#reset').onclick = reset
 reduced.onchange = () => { if (reduced.matches) setPaused(true) }
